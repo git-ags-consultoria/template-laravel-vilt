@@ -1,61 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Fluxo de Configuração do Projeto
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Este guia contém todos os passos para configurar o ambiente de desenvolvimento.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### 🖥️ Pré-requisitos (macOS)
+* Git
+* Docker Desktop
+* Zsh (padrão nos macOS modernos)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### 🪟 Pré-requisitos (Windows)
+* Git
+* WSL 2 (Executar `wsl --install` no PowerShell como Admin)
+* Docker Desktop (Instalado com o backend WSL 2)
+* Bash (padrão no WSL/Ubuntu)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+### 🚀 Fluxo de Instalação do Projeto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+> **Importante para Windows:** Todos os comandos a seguir devem ser executados de dentro do terminal **WSL 2** (ex: Ubuntu), não do PowerShell ou CMD.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1.  **Clone o repositório:**
+    ```bash
+    git clone [URL_DO_REPOSITÓRIO_GITHUB] nome-do-projeto
+    ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2.  **Entre na pasta:**
+    ```bash
+    cd nome-do-projeto
+    ```
 
-## Laravel Sponsors
+3.  **Copie o arquivo de ambiente:**
+    ```bash
+    cp .env.example .env
+    ```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+4.  **Ação Manual:**
+    Abra o arquivo `.env` em um editor (como `nano .env` ou no VS Code/PhpStorm) e preencha a variável `DB_PASSWORD`.
 
-### Premium Partners
+5.  **Instale as dependências do Composer:**
+    (Isso cria a pasta `vendor/` necessária para o próximo passo)
+    ```bash
+    docker run --rm -v "$(pwd):/app" -w /app composer/composer:latest install --ignore-platform-reqs
+    ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+6.  **Crie o alias `sail` permanente:**
+    (Execute o comando apropriado para seu sistema)
 
-## Contributing
+    * **Para macOS (ZSH):**
+        ```bash
+        echo "alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'" >> ~/.zshrc && source ~/.zshrc
+        ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+    * **Para Windows (Bash/WSL):**
+        ```bash
+        echo "alias sail='[ -f sail ] && sh sail || sh vendor/bin/sail'" >> ~/.bashrc && source ~/.bashrc
+        ```
+    *Após este passo, feche e reabra seu terminal, ou continue na sessão atual, pois o `source` já ativou o alias.*
 
-## Code of Conduct
+7.  **Construa os contêineres do Sail:**
+    (Isso lerá o `.env` e instalará o Xdebug)
+    ```bash
+    sail build
+    ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+8.  **Inicie os contêineres:**
+    ```bash
+    sail up -d
+    ```
 
-## Security Vulnerabilities
+9.  **Gere a chave da aplicação:**
+    ```bash
+    sail artisan key:generate
+    ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+10. **Rode as migrações do banco de dados:**
+    ```bash
+    sail artisan migrate
+    ```
 
-## License
+11. **Instale as dependências do front-end:**
+    (Vue, Inertia, Tailwind)
+    ```bash
+    sail npm install
+    ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+### 🏁 Para Começar a Desenvolver
+
+1.  **Terminal 1 (Back-end):**
+    (Se já estiver rodando com `-d`, este passo não é necessário)
+    ```bash
+    sail up
+    ```
+
+2.  **Terminal 2 (Front-end):**
+    (Para compilação em tempo real com Vite)
+    ```bash
+    sail npm run dev
+    ```
+
+**O ambiente está pronto. Acesse `http://localhost`.**
